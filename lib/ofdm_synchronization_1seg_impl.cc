@@ -851,7 +851,18 @@ namespace gr {
                         //estimates of frequency and CP position. 
                         int cp_start_aux; 
                         float peak_epsilon_aux; 
-                        d_cp_found = ml_sync(&in[d_consumed], d_cp_start + 8, std::max(d_cp_start - 8,d_cp_length+d_fft_length-1), &cp_start_aux, &peak_epsilon_aux);
+                        // Clamp the narrow search window to the ml_sync
+                        // scratch buffers: d_norm/d_corr hold
+                        // 2*d_fft_length+d_cp_length samples, and an
+                        // unclamped d_cp_start+8 writes past d_norm when
+                        // the previous CP peak is near the end of the
+                        // window, corrupting the heap (double free on
+                        // teardown). Missing the peak here is harmless:
+                        // the full-range search below is retried.
+                        int lookup_start = d_cp_start + 8;
+                        if (lookup_start > 2 * d_fft_length + d_cp_length - 1)
+                            lookup_start = 2 * d_fft_length + d_cp_length - 1;
+                        d_cp_found = ml_sync(&in[d_consumed], lookup_start, std::max(d_cp_start - 8,d_cp_length+d_fft_length-1), &cp_start_aux, &peak_epsilon_aux);
                         //d_cp_start = cp_start_aux; 
                         //I am taking the one-shot estimation for the frequency since it works better than the feedback system: it obtains a better MER and is more 
                         //robust to errors. 
