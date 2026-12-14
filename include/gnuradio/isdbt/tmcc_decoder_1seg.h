@@ -62,6 +62,19 @@ namespace gr {
        *
        */
       static sptr make(int mode, bool print_params);
+
+      /*!
+       * \brief Whether a valid TMCC frame has been received recently.
+       *
+       * Returns true once a TMCC frame has been received whose sync word
+       * matches and whose BCH parity check passes, and stays true while
+       * such frames keep arriving. It automatically returns to false if
+       * no valid TMCC frame is seen for more than two frames
+       * (2 * 204 symbols).
+       *
+       * \return true if the receiver is locked onto the TMCC, false otherwise.
+       */
+      virtual bool locked() const = 0;
     };
 
   } // namespace isdbt

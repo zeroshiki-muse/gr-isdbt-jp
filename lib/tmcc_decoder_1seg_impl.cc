@@ -494,6 +494,7 @@ namespace gr {
                             // Then we recognize the end of an ISDB-T frame
                             end_frame = 1;
                             d_since_last_tmcc = 0;
+                            d_locked = true;
                             //d_symbol_index = 203;
 
                             //// Then, we print the full tmcc
@@ -520,12 +521,25 @@ namespace gr {
                     d_since_last_tmcc++;
                 }
 
+                // Auto-release the lock if no valid TMCC frame was seen
+                // for more than two frames (2 * 204 symbols)
+                if (d_since_last_tmcc > 2 * d_symbols_per_frame)
+                {
+                    d_locked = false;
+                }
+
                 // We return end_frame
                 return end_frame;
 
             }
 
 
+
+        bool
+            tmcc_decoder_1seg_impl::locked() const
+            {
+                return d_locked;
+            }
 
         tmcc_decoder_1seg::sptr
             tmcc_decoder_1seg::make(int mode, bool print_params)
@@ -575,6 +589,8 @@ namespace gr {
             number_symbol = 0;
 
             d_since_last_tmcc = 203;
+
+            d_locked = false;
 
             d_frame_end = false; 
             d_resync = true; 

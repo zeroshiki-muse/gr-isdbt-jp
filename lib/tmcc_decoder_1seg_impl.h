@@ -32,6 +32,7 @@
 
 #include <gnuradio/isdbt/tmcc_decoder_1seg.h>
 #include <stdio.h>
+#include <atomic>
 
 namespace gr {
     namespace isdbt {
@@ -132,6 +133,10 @@ namespace gr {
                 // how many symbols ago we saw a complete tmcc
                 int d_since_last_tmcc;
 
+                // whether the receiver is currently locked onto the TMCC
+                // (a valid TMCC frame was received within the last two frames)
+                std::atomic<bool> d_locked;
+
                 // a list of the data carriers for the current configuration (mode), one 
                 // list per symbol. 
                 int * d_data_carriers; 
@@ -178,6 +183,9 @@ namespace gr {
             public:
                 tmcc_decoder_1seg_impl(int mode, bool print_params);
                 ~tmcc_decoder_1seg_impl();
+
+                // Whether a valid TMCC frame has been received recently
+                bool locked() const override;
 
                 // Where all the action really happens
                 int work(int noutput_items,

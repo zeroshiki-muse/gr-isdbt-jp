@@ -39,5 +39,7 @@ void bind_tmcc_decoder_1seg(py::module &m) {
       .def(py::init(&tmcc_decoder_1seg::make), py::arg("mode"),
            py::arg("print_params"), D(tmcc_decoder_1seg, make))
 
+      .def("locked", &tmcc_decoder_1seg::locked, D(tmcc_decoder_1seg, locked))
+
       ;
 }
