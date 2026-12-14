@@ -1,5 +1,31 @@
 ### ISDB-T transceiver in GNU Radio
 
+### gr-isdbt-jp — Japan fork
+
+This repository is a Japan-oriented fork of
+[git-artes/gr-isdbt](https://github.com/git-artes/gr-isdbt) (branch
+`revival-1seg`), maintained for receiving Japanese ISDB-T broadcasts
+(ARIB STD-B31) — in particular 1-seg reception of Japanese TV with an
+RTL-SDR. It is based on the upstream `revival-1seg` branch, which
+revived the 1-seg receiver, and adds the following on top of upstream:
+
+- **TMCC lock API**: `isdbt.tmcc_decoder_1seg` gains a `locked()`
+  method (C++ `virtual bool locked() const`, also exposed to Python)
+  that reports whether a valid TMCC frame has been received recently.
+  It returns `True` once TMCC sync is achieved and automatically
+  returns `False` again if no valid TMCC frame arrives for more than
+  two frames (> 408 symbols), so a receiver application can detect
+  signal lock programmatically instead of watching the `TMCC OK`
+  console output. The console output is unchanged.
+- **Debian packaging**: a `.deb` package can be built with CPack (see
+  "Installing the .deb package" below) and prebuilt packages are
+  attached to the
+  [releases](https://github.com/zeroshiki-muse/gr-isdbt-jp/releases).
+
+Upstream authorship and license are unchanged: the original work is by
+Federico La Rocca et al., Universidad de la Republica, Uruguay, and
+the code remains GPL-3.0-or-later (see LICENSE and COPYING).
+
 **An open source implementation of a transceiver (i.e. receiver and transmitter) for the Digital Television standard ISDB-T (ARIB's STD-B31) in GNU Radio.**
 
 **If you find the code useful, please consider starring the repository and/or citing our research paper (e.g. https://iie.fing.edu.uy/publicaciones/2020/LFAIM20/ regarding the transmitter or https://iie.fing.edu.uy/publicaciones/2016/LFGGB16/ regarding the receiver).**
@@ -53,6 +79,34 @@ Please note that if you used PyBOMBS to install GNU Radio the DCMAKE_INSTALL_PRE
 On Debian/Ubuntu based distributions, you may have to run:
 
     sudo ldconfig  
+
+**Installing the .deb package (Ubuntu 26.04, amd64)**
+
+Download `gr-isdbt-jp_1.0.0-1_amd64.deb` from the
+[latest release](https://github.com/zeroshiki-muse/gr-isdbt-jp/releases/latest)
+and install it with:
+
+    sudo apt install ./gr-isdbt-jp_1.0.0-1_amd64.deb
+
+This pulls in GNU Radio (`gnuradio`, `python3-gnuradio`) if not already
+installed, and installs the library to `/usr/lib/x86_64-linux-gnu/`,
+the Python module to `/usr/lib/python3/dist-packages/gnuradio/isdbt`,
+and the GRC block descriptions so `isdbt` appears in GNU Radio
+Companion. No `PYTHONPATH` setup is needed.
+
+To build the .deb yourself:
+
+    git clone https://github.com/zeroshiki-muse/gr-isdbt-jp.git
+    cd gr-isdbt-jp
+    mkdir build-deb && cd build-deb
+    cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \
+          -DGR_PYTHON_DIR=lib/python3/dist-packages ..
+    make -j$(nproc)
+    cpack -G DEB
+
+(The `-DGR_PYTHON_DIR=lib/python3/dist-packages` flag is required on
+Debian/Ubuntu; without it the Python module lands in
+`lib/python3.14/site-packages`, which is not on `sys.path`.)
 
 **Remarks**
 - Instructions above assume you have downloaded and compiled GNU Radio (either with the build-gnuradio script or with PyBOMBS). If you've used a pre-compiled binary package (like in $ sudo apt-get install gnuradio), then you should also install gnuradio-dev (and naturally cmake and git, if they were not installed, plus libboost-all-dev, libcppunit-dev, liblog4cpp5-dev, swig, liborc-dev and libgsl-dev). A one-liner for all these is `$sudo apt-get install gnuradio-dev cmake git libboost-all-dev libcppunit-dev liblog4cpp5-dev swig liborc-dev libgsl-dev clang-format`.

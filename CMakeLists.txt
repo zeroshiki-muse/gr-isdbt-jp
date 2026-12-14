@@ -157,3 +157,41 @@ configure_package_config_file(
     INSTALL_DESTINATION ${GR_CMAKE_DIR}
 )
 
+
+########################################################################
+# CPack packaging (Debian)
+#
+# gr-isdbt-jp: Japan fork of gr-isdbt (revival-1seg branch) with a
+# TMCC lock API. Build the .deb with:
+#   mkdir build-deb && cd build-deb
+#   cmake -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=Release \
+#         -DGR_PYTHON_DIR=lib/python3/dist-packages ..
+#   make -j$(nproc)
+#   cpack -G DEB
+# NOTE: -DGR_PYTHON_DIR is required on Debian/Ubuntu. Without it,
+# GNU Radio's GrPython.cmake falls back to sysconfig's 'venv' scheme
+# and installs the Python module to lib/python3.14/site-packages,
+# which is NOT on sys.path (Debian uses dist-packages).
+########################################################################
+set(CPACK_PACKAGE_NAME "gr-isdbt-jp")
+set(CPACK_PACKAGE_VENDOR "zeroshiki-muse")
+set(CPACK_PACKAGE_CONTACT "zeroshiki-muse <368982255+zeroshiki-muse@users.noreply.github.com>")
+# Upstream version: VERSION_MAJOR 1, VERSION_API/ABI/PATCH 0 (see above)
+set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "ISDB-T transceiver blocks for GNU Radio (Japan fork)")
+set(CPACK_PACKAGE_DESCRIPTION "gr-isdbt-jp is a Japan-oriented fork of gr-isdbt, an open source
+ implementation of an ISDB-T (ARIB STD-B31) transceiver for GNU Radio.
+ It keeps the upstream 1-seg receiver revival and adds a TMCC lock API
+ (tmcc_decoder_1seg::locked()) for programmatic signal-lock detection.
+ .
+ Original work by Federico La Rocca et al., Universidad de la Republica,
+ Uruguay (https://github.com/git-artes/gr-isdbt), GPL-3.0-or-later.")
+set(CPACK_GENERATOR "DEB")
+set(CPACK_DEBIAN_PACKAGE_MAINTAINER "zeroshiki-muse <368982255+zeroshiki-muse@users.noreply.github.com>")
+set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/zeroshiki-muse/gr-isdbt-jp")
+set(CPACK_DEBIAN_PACKAGE_SECTION "comm")
+set(CPACK_DEBIAN_PACKAGE_VERSION "1.0.0-1")
+set(CPACK_DEBIAN_PACKAGE_DEPENDS "gnuradio, python3-gnuradio")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
+set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+include(CPack)
