@@ -17,6 +17,11 @@ revived the 1-seg receiver, and adds the following on top of upstream:
   two frames (> 408 symbols), so a receiver application can detect
   signal lock programmatically instead of watching the `TMCC OK`
   console output. The console output is unchanged.
+- **rx1seg standalone receiver**: a C++ command-line 1seg receiver
+  (`apps/rx1seg.cc`, installed as `/usr/bin/rx1seg`) that builds the
+  same flowgraph with only C++ block `make()` calls -- no Python
+  interpreter is needed at run time. It reports TMCC lock on stdout
+  (`RX1SEG LOCKED` / `RX1SEG UNLOCKED`, see "rx1seg" below).
 - **Debian packaging**: a `.deb` package can be built with CPack (see
   "Installing the .deb package" below) and prebuilt packages are
   attached to the
@@ -82,17 +87,18 @@ On Debian/Ubuntu based distributions, you may have to run:
 
 **Installing the .deb package (Ubuntu 26.04, amd64)**
 
-Download `gr-isdbt-jp_1.0.0-1_amd64.deb` from the
+Download `gr-isdbt-jp_1.1-1_amd64.deb` from the
 [latest release](https://github.com/zeroshiki-muse/gr-isdbt-jp/releases/latest)
 and install it with:
 
-    sudo apt install ./gr-isdbt-jp_1.0.0-1_amd64.deb
+    sudo apt install ./gr-isdbt-jp_1.1-1_amd64.deb
 
-This pulls in GNU Radio (`gnuradio`, `python3-gnuradio`) if not already
-installed, and installs the library to `/usr/lib/x86_64-linux-gnu/`,
-the Python module to `/usr/lib/python3/dist-packages/gnuradio/isdbt`,
-and the GRC block descriptions so `isdbt` appears in GNU Radio
-Companion. No `PYTHONPATH` setup is needed.
+This pulls in GNU Radio (`gnuradio`) if not already installed, and
+installs the library to `/usr/lib/x86_64-linux-gnu/`, the Python
+module to `/usr/lib/python3/dist-packages/gnuradio/isdbt`, the GRC
+block descriptions so `isdbt` appears in GNU Radio Companion, and
+the `rx1seg` receiver to `/usr/bin/rx1seg`. No `PYTHONPATH` setup
+is needed.
 
 To build the .deb yourself:
 
@@ -107,6 +113,40 @@ To build the .deb yourself:
 (The `-DGR_PYTHON_DIR=lib/python3/dist-packages` flag is required on
 Debian/Ubuntu; without it the Python module lands in
 `lib/python3.14/site-packages`, which is not on `sys.path`.)
+
+**rx1seg standalone 1seg receiver**
+
+`rx1seg` receives one 1seg channel with an RTL-SDR and writes the
+MPEG-TS to a file or FIFO. It is the C++ equivalent of
+`examples/rx_1seg_demo.grc` (mode 3, 1,015,873 Hz sample rate,
+GI 1/8) and needs no Python at run time:
+
+    rx1seg [--cp 0.125] [--gain 10] [--if-gain 20] [--bb-gain 20]
+           [--duration SECS] <freq_hz> <output>
+
+    rx1seg --duration 30 557100857 /tmp/ch27.ts   # ch27, 30 seconds
+    rx1seg 557100857 /tmp/live.ts                 # run until killed
+
+The centre frequency is the value to tune to; RTL-SDR dongles
+typically tune slightly high, so request the nominal centre
+frequency with the measured offset applied (e.g. ch27 nominal
+557,142,857 Hz is requested as 557,100,857 Hz on a dongle that
+tunes ~+75 ppm high).
+
+Stdout protocol (every line is flushed immediately; lines without
+the `RX1SEG ` prefix come from the tmcc decoder, e.g. `TMCC OK`):
+
+    RX1SEG RUNNING freq=<hz> cp=<cp> gain=<g>/<if>/<bb> -> <output>
+    RX1SEG LOCKED      # locked() changed false -> true
+    RX1SEG UNLOCKED    # locked() changed true -> false, or still
+                       # unlocked 5 seconds after start
+    RX1SEG DONE        # flowgraph stopped cleanly
+
+`rx1seg` stops cleanly on SIGINT/SIGTERM, after `--duration`
+seconds, or when its parent process dies. The output may be a
+FIFO; the reader must open the FIFO before (or while) `rx1seg`
+starts, because the file sink opens it in its constructor and
+blocks until a reader appears.
 
 **Remarks**
 - Instructions above assume you have downloaded and compiled GNU Radio (either with the build-gnuradio script or with PyBOMBS). If you've used a pre-compiled binary package (like in $ sudo apt-get install gnuradio), then you should also install gnuradio-dev (and naturally cmake and git, if they were not installed, plus libboost-all-dev, libcppunit-dev, liblog4cpp5-dev, swig, liborc-dev and libgsl-dev). A one-liner for all these is `$sudo apt-get install gnuradio-dev cmake git libboost-all-dev libcppunit-dev liblog4cpp5-dev swig liborc-dev libgsl-dev clang-format`.

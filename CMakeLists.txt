@@ -177,12 +177,14 @@ set(CPACK_PACKAGE_NAME "gr-isdbt-jp")
 set(CPACK_PACKAGE_VENDOR "zeroshiki-muse")
 set(CPACK_PACKAGE_CONTACT "zeroshiki-muse <368982255+zeroshiki-muse@users.noreply.github.com>")
 # Upstream version: VERSION_MAJOR 1, VERSION_API/ABI/PATCH 0 (see above)
-set(CPACK_PACKAGE_VERSION "1.0.0")
+set(CPACK_PACKAGE_VERSION "1.1")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "ISDB-T transceiver blocks for GNU Radio (Japan fork)")
 set(CPACK_PACKAGE_DESCRIPTION "gr-isdbt-jp is a Japan-oriented fork of gr-isdbt, an open source
  implementation of an ISDB-T (ARIB STD-B31) transceiver for GNU Radio.
- It keeps the upstream 1-seg receiver revival and adds a TMCC lock API
- (tmcc_decoder_1seg::locked()) for programmatic signal-lock detection.
+ It keeps the upstream 1-seg receiver revival, adds a TMCC lock API
+ (tmcc_decoder_1seg::locked()) for programmatic signal-lock detection,
+ and a standalone 1seg receiver tool (rx1seg, no Python needed at
+ run time).
  .
  Original work by Federico La Rocca et al., Universidad de la Republica,
  Uruguay (https://github.com/git-artes/gr-isdbt), GPL-3.0-or-later.")
@@ -190,7 +192,7 @@ set(CPACK_GENERATOR "DEB")
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "zeroshiki-muse <368982255+zeroshiki-muse@users.noreply.github.com>")
 set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/zeroshiki-muse/gr-isdbt-jp")
 set(CPACK_DEBIAN_PACKAGE_SECTION "comm")
-set(CPACK_DEBIAN_PACKAGE_VERSION "1.0.0-2")
+set(CPACK_DEBIAN_PACKAGE_VERSION "1.1-1")
 set(CPACK_DEBIAN_PACKAGE_DEPENDS "gnuradio")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON)
 set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
